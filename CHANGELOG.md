@@ -1,5 +1,12 @@
 # Muutoshistoria
 
+## v0.18.0
+- 12 opasaihetta kaikilla 17 kielellä: 204 uutta staattista sivua.
+- Yksilölliset canonical-osoitteet, vastavuoroiset hreflangit, WebPage-rakenteinen data, metatiedot ja sisäiset linkit.
+- Sivustokartassa 238 canonical-osoitetta, mukaan lukien opassivut.
+- llms.txt ja IndexNow saavat opasosoitteet. Opassivuja ei esiladata offline-välimuistiin.
+- Säilytetty v0.17.1:n avoimen lähdekoodin näkymä, GitHub-julkaisu, Worker ja riippuvuudet.
+
 ## v0.17.1
 - 17 staattista palveluesittelyä omilla canonical- ja hreflang-tiedoilla, AboutPage-merkinnällä, kielikohtaisilla linkeillä ja samankaltaisella värimaailmalla.
 - Sovelluksen alatunnisteen esittelylinkki avaa uuden välilehden. Sivustokartassa 34 canonical-URL:ia, 47 offline-resurssia.

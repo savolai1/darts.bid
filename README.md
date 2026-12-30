@@ -1,4 +1,9 @@
-# Darts.bid – pistelaskuri v0.17.1
+# Darts.bid – pistelaskuri v0.18.0
+
+## v0.18.0 – hakusanakohtaiset sisältösivut
+
+12 aihetta × 17 kieltä = 204 uutta staattista opassivua, yhteensä 238 canonical-URL-osoitetta. Opassivut ovat verkossa luettavia eivätkä lisää sovelluksen pakollista offline-esilatausta. GitHub Actions, Cloudflare Worker ja aiempi lähdekoodinäkymä säilyvät. IndexNow tarkistaa julkaisuversion ja lukee kaikki 238 canonical-osoitetta samasta sitemap.xml-tiedostosta.
+
 
 Versio v0.17.1 yhdistää avoimen lähdekoodin toiminnot ja 17 kielikohtaista palveluesittelyä. Sivustokartassa on 34 canonical-osoitetta.
 
@@ -14,7 +19,7 @@ toimii Androidissa, iPhonessa ja tietokoneen selaimessa. Paikalliset pelit eivä
 
 ## Source code / Lähdekoodi
 - [GitHub repository](https://github.com/savolai1/darts.bid)
-- [Download v0.17.1 source (ZIP)](https://github.com/savolai1/darts.bid/archive/refs/tags/v0.17.1.zip)
+- [Download v0.18.0 source (ZIP)](https://github.com/savolai1/darts.bid/archive/refs/tags/v0.18.0.zip)
 - [Releases](https://github.com/savolai1/darts.bid/releases) · [Issues](https://github.com/savolai1/darts.bid/issues)
 - License: [GNU AGPL v3.0 only](LICENSE) (SPDX: AGPL-3.0-only), for the project's own software. Third-party dependencies retain their respective licenses. See [ASSETS.md](ASSETS.md) for audio provenance and pre-publication checks.
 

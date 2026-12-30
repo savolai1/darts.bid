@@ -1,6 +1,7 @@
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
+import {topicSlugs} from './topic-pages.mjs';
 const root = new URL('../dist/',import.meta.url);
 const version = JSON.parse(await readFile(new URL('../package.json',import.meta.url),'utf8')).version;
 async function walk(dir='') {
@@ -13,7 +14,10 @@ async function walk(dir='') {
   }
   return result.sort();
 }
-const files=(await walk()).filter(f=>!['robots.txt','sitemap.xml','llms.txt','404.html','_redirects'].includes(f)&&!(/^[0-9a-f]{32}\.txt$/.test(f)));
+// SEO guides remain network documents; do not make PWA installation depend on 204 extra requests.
+const guides=new Set(topicSlugs);
+const isGuide=f=>f.split('/').length===3&&guides.has(f.split('/')[1])&&f.endsWith('/index.html');
+const files=(await walk()).filter(f=>!isGuide(f)&&!['robots.txt','sitemap.xml','llms.txt','404.html','_redirects'].includes(f)&&!(/^[0-9a-f]{32}\.txt$/.test(f)));
 const hash=createHash('sha256');
 for(const f of files) hash.update(f).update(await readFile(new URL(f,root)));
 const id=hash.digest('hex').slice(0,16);

@@ -1,6 +1,11 @@
-# Testaus v0.17.1
+# Testaus v0.18.0
 
-Versio v0.17.1 yhdistää avoimen lähdekoodin toiminnot ja 17 kielikohtaista palveluesittelyä. Sivustokartassa on 34 canonical-osoitetta.
+## v0.18.0 – hakusanakohtaiset sisältösivut
+
+12 aihetta × 17 kieltä = 204 uutta staattista opassivua, yhteensä 238 canonical-URL-osoitetta. Opassivut ovat verkossa luettavia eivätkä lisää sovelluksen pakollista offline-esilatausta. GitHub Actions, Cloudflare Worker ja aiempi lähdekoodinäkymä säilyvät. IndexNow tarkistaa julkaisuversion ja lukee kaikki 238 canonical-osoitetta samasta sitemap.xml-tiedostosta.
+
+
+Versio v0.18.0 yhdistää avoimen lähdekoodin toiminnot ja 17 kielikohtaista palveluesittelyä. Sivustokartassa on 34 canonical-osoitetta.
 
 
 - Puhdas npm ci, TypeScript 5.9.3 -tarkistus, Vite 6.4.6 -tuotantokäännös, 17 kielisivun generointi ja 29 offline-resurssia.

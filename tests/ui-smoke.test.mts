@@ -265,7 +265,7 @@ test('v0.17: source page in all 17 languages, version-pinned links and no loss o
   m.click('choose-language',{value:code});m.click('screen',{value:'source'});
   assert.equal(m.hash(),'#source');assert.match(m.app.innerHTML,/data-value="source" aria-current="page"/);
   for(const key of ['Avoin lähdekoodi','Tarkastele lähdekoodia','Lataa lähdekoodi (ZIP)','Julkaistut versiot','Ilmoita ongelmasta','Lisenssi'])assert.ok(m.app.innerHTML.includes(translate(key,code)),code+' '+key);
-  for(const path of ['/tree/v0.17.1','/archive/refs/tags/v0.17.1.zip','/releases','/issues','/blob/v0.17.1/LICENSE','']){
+  for(const path of ['/tree/v0.18.0','/archive/refs/tags/v0.18.0.zip','/releases','/issues','/blob/v0.18.0/LICENSE','']){
    assert.ok(m.app.innerHTML.includes('href="https://github.com/savolai1/darts.bid'+path+'" target="_blank" rel="noopener noreferrer"'),path);
   }
   m.click('theme');m.click('screen',{value:'game'});assert.match(m.app.innerHTML,/<output[^>]*>60<\/output>/);

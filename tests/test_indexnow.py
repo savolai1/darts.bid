@@ -62,10 +62,10 @@ class IndexNowTests(unittest.TestCase):
         self.assertEqual((DIST / (m.KEY+".txt")).read_bytes(), m.KEY.encode())
         self.assertNotIn(m.KEY, (DIST/"sw.js").read_text())
 
-    def test_preflight_has_exact_34_canonical_urls_without_alternates_and_no_post(self):
+    def test_preflight_has_exact_238_canonical_urls_without_alternates_and_no_post(self):
         release = m.preflight(VERSION, self.fake)
         self.assertEqual(release.version, VERSION)
-        self.assertEqual(release.urls, sorted(m.ORIGIN+"/"+c+"/"+suffix for c in CODES for suffix in ("","about/")))
+        self.assertEqual(release.urls, sorted(m.ORIGIN+"/"+c+"/"+suffix for c in CODES for suffix in ("","about/","darts-scoreboard/","501/","301/","cricket/","checkout-calculator/","practice/","rules/","dartboard-setup/","statistics/","online-darts/","tournament/","open-source/")))
         self.assertEqual(len(self.fake.calls), 3)
         self.assertFalse(self.fake.posts)
         self.assertEqual(m.default_version(), VERSION)

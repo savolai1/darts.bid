@@ -20,7 +20,7 @@ import {boardSvg} from './board.ts';
 import {botVisit} from './bot.ts';
 import {emptyArchive,beginMatch,syncMatch,decodeStore,encodeStore,createProfile,renameProfile,recordSession,profileStats,type Active} from './archive.ts';
 import {defaults,newSession,applyEvent,undoEvent,restoreSession,migrateLegacy,legWinner,playerStats,cricketStats,type Config,type Session,type Event as GameEvent,type Mode} from './session.ts';
-const VERSION='0.17.1';const KEY='darts-pwa.session.v2';const LEGACY='darts-pwa.game.v1';
+const VERSION='0.18.0';const KEY='darts-pwa.session.v2';const LEGACY='darts-pwa.game.v1';
 const app=document.querySelector<HTMLDivElement>('#app')!;
 const accountId=selectedAccount();const STORE=scopedKey(guestStore,accountId);const EXTRA=scopedKey('darts-pwa.extras.v4',accountId);
 let session:Session|null=null;let storageWarning=false;let archive=emptyArchive();let active:Active|null=null;let migrated=false;
