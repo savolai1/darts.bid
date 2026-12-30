@@ -1,0 +1,21 @@
+import type {StartScore} from './game.ts';
+export type Format='league'|'groups'|'knockout';
+export type Result={a:number;b:number};
+export type Tournament={id:string;name:string;players:string[];format:Format;start:StartScore;firstTo:number;results:Record<string,Result>;createdAt:number};
+export type Fixture={id:string;a:number|null;b:number|null;phase:'group'|'knockout';round:number;group?:number;ready:boolean;result?:Result;winner:number|null;bye?:boolean};
+export function validateTournament(t:Tournament){if(typeof t.id!=='string'||typeof t.name!=='string'||!t.name.trim()||t.name.length>48||!Array.isArray(t.players)||t.players.length<2||t.players.length>16||t.players.some(p=>typeof p!=='string'||!p.trim()||p.length>24)||new Set(t.players.map(p=>p.trim().toLocaleLowerCase())).size!==t.players.length||!['league','groups','knockout'].includes(t.format)||t.format==='groups'&&t.players.length<4||![101,301,501,701].includes(t.start)||!Number.isInteger(t.firstTo)||t.firstTo<1||t.firstTo>5||!Number.isFinite(t.createdAt)||!t.results||typeof t.results!=='object')throw Error('Virheelliset turnausasetukset.');}
+const winner=(a:number,b:number,r:Result)=>r.a>r.b?a:b;
+const validScore=(r:Result,n:number)=>Number.isInteger(r.a)&&Number.isInteger(r.b)&&r.a>=0&&r.b>=0&&Math.max(r.a,r.b)===n&&Math.min(r.a,r.b)<n;
+export function tournamentView(t:Tournament){validateTournament(t);const groups:number[][]=t.format==='knockout'?[]:t.format==='league'?[t.players.map((_,i)=>i)]:[t.players.map((_,i)=>i).filter(i=>i%2===0),t.players.map((_,i)=>i).filter(i=>i%2===1)];
+ const fixtures:Fixture[]=[];for(const [g,list] of groups.entries())for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const a=list[i],b=list[j],id=`g-${g}-${i}-${j}`,r=t.results[id];if(r&&!validScore(r,t.firstTo))throw Error('Virheellinen ottelutulos.');fixtures.push({id,a,b,phase:'group',round:0,group:g,ready:true,result:r,winner:r?winner(a,b,r):null});}
+ const standings=groups.map((list,g)=>list.map(i=>{const f=fixtures.filter(f=>f.group===g&&f.result&&(f.a===i||f.b===i));const won=f.filter(f=>f.winner===i).length;const legs=f.reduce((a,f)=>a+(f.a===i?f.result!.a:f.result!.b),0);const against=f.reduce((a,f)=>a+(f.a===i?f.result!.b:f.result!.a),0);return {i,played:f.length,won,legs,against,diff:legs-against};}).sort((a,b)=>b.won-a.won||b.diff-a.diff||b.legs-a.legs||a.i-b.i));
+ const groupsDone=fixtures.every(f=>!!f.result);let champion:number|null=null;
+ if(t.format==='league'&&groupsDone)champion=standings[0][0].i;
+ if(t.format==='knockout'||t.format==='groups'&&groupsDone){let seeds:(number|null)[]=t.format==='groups'?[standings[0][0].i,standings[1][1].i,standings[1][0].i,standings[0][1].i]:t.players.map((_,i)=>i);const size=2**Math.ceil(Math.log2(seeds.length));if(t.format==='knockout'&&seeds.length<size){const missing=size-seeds.length;const expanded:(number|null)[]=[];for(let i=0;i<missing;i++)expanded.push(seeds[i],null);expanded.push(...seeds.slice(missing));seeds=expanded;}
+  type Slot={value:number|null;known:boolean};let slots:Slot[]=seeds.map(value=>({value,known:true}));let round=1;
+  while(slots.length>1){const next:Slot[]=[];for(let i=0;i<slots.length;i+=2){const x=slots[i],y=slots[i+1],id=`k-${round}-${i/2}`;let ready=x.known&&y.known;const bye=ready&&(x.value===null||y.value===null);const r=t.results[id];if(r&&(!ready||bye||!validScore(r,t.firstTo)))throw Error('Virheellinen pudotuspelitulos.');const w=bye?(x.value??y.value):r?winner(x.value!,y.value!,r):null;fixtures.push({id,a:x.value,b:y.value,phase:'knockout',round,ready:ready&&!bye,bye,result:r,winner:w});next.push({value:w,known:bye||!!r});}slots=next;round++;}
+  if(slots[0].known)champion=slots[0].value;
+ }
+ const validIds=new Set(fixtures.filter(f=>f.ready&&f.result).map(f=>f.id));if(Object.keys(t.results).some(id=>!validIds.has(id)))throw Error('Virheellinen turnaustulos.');return {fixtures,standings,groupsDone,champion};
+}
+export function recordResult(t:Tournament,id:string,r:Result):Tournament{const f=tournamentView(t).fixtures.find(f=>f.id===id);if(!f||!f.ready||f.result||!validScore(r,t.firstTo))throw Error('Ottelu ei ole valmis pelattavaksi tai tulos on virheellinen.');const next={...t,results:{...t.results,[id]:r}};tournamentView(next);return next;}

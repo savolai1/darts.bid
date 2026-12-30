@@ -1,0 +1,47 @@
+# Node.js
+node_modules/
+dist/
+*.local
+*.log
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Cloudflare
+.wrangler/
+
+# Local databases
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.sqlite3-*
+*.db
+*.db-*
+
+# Operating systems and editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Tests
+coverage/
+test-results/
+playwright-report/
+
+# Release packages
+*.zip

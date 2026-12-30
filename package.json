@@ -1,0 +1,23 @@
+{
+  "name": "darts-pwa",
+  "version": "0.16.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run build && node --test tests/*.test.mts",
+    "build": "npm run typecheck && vite build && node scripts/build-locales.mjs && node scripts/build-sw.mjs",
+    "preview": "vite preview --host 0.0.0.0",
+    "indexnow:check": "python3 scripts/indexnow.py --check",
+    "indexnow:submit": "python3 scripts/indexnow.py --submit",
+    "test:indexnow": "python3 -m unittest discover -s tests -p test_indexnow.py"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "vite": "6.4.6"
+  }
+}
