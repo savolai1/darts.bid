@@ -1,5 +1,12 @@
 # Muutoshistoria
 
+## v0.17.1
+- 17 staattista palveluesittelyä omilla canonical- ja hreflang-tiedoilla, AboutPage-merkinnällä, kielikohtaisilla linkeillä ja samankaltaisella värimaailmalla.
+- Sovelluksen alatunnisteen esittelylinkki avaa uuden välilehden. Sivustokartassa 34 canonical-URL:ia, 47 offline-resurssia.
+- Erilliset hakurobottien Allow-ohjeet, valinnainen llms.txt. Aiempi yleinen robots-politiikka säilytetty.
+- Pysyvä IndexNow-avain ja ilmoitusprotokolla, Worker, pelit ja tallennustila säilytetty. Uusia npm-riippuvuuksia ei lisätty.
+- Aiemman v0.17.0-version avoimen lähdekoodin näkymä ja GitHub-linkit säilytetty.
+
 ## v0.17.0
 - AGPL-3.0-only-lisenssi ja GitHub-linkki alatunnisteessa.
 - Avoin lähdekoodi -näkymä Muut-valikossa: tagikohtainen lähdekoodi ja ZIP, julkaisut, virheilmoitukset ja lisenssi. 17 kielen luonnoskäännökset.

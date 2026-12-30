@@ -13,7 +13,7 @@ async function walk(dir='') {
   }
   return result.sort();
 }
-const files=(await walk()).filter(f=>!['robots.txt','sitemap.xml','404.html','_redirects'].includes(f)&&!(/^[0-9a-f]{32}\.txt$/.test(f)));
+const files=(await walk()).filter(f=>!['robots.txt','sitemap.xml','llms.txt','404.html','_redirects'].includes(f)&&!(/^[0-9a-f]{32}\.txt$/.test(f)));
 const hash=createHash('sha256');
 for(const f of files) hash.update(f).update(await readFile(new URL(f,root)));
 const id=hash.digest('hex').slice(0,16);
@@ -56,7 +56,7 @@ self.addEventListener('message', event => {
 self.addEventListener('fetch', event => {
   if(event.request.method!=='GET'||!event.request.url.startsWith(base)) return;
   // Public crawler files are served directly by the host, never the app shell.
-  if (['robots.txt','sitemap.xml'].some(path=>new URL(path,base).pathname===new URL(event.request.url).pathname)) return;
+  if (['robots.txt','sitemap.xml','llms.txt'].some(path=>new URL(path,base).pathname===new URL(event.request.url).pathname)) return;
   if(event.request.mode==='navigate') {
     const url=pages.get(new URL(event.request.url).pathname);
     if(url)event.respondWith(caches.open(CACHE).then(cache=>cache.match(url)).then(response=>response||fetch(event.request)));

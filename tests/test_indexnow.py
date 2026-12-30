@@ -62,10 +62,10 @@ class IndexNowTests(unittest.TestCase):
         self.assertEqual((DIST / (m.KEY+".txt")).read_bytes(), m.KEY.encode())
         self.assertNotIn(m.KEY, (DIST/"sw.js").read_text())
 
-    def test_preflight_has_exact_17_canonical_urls_without_alternates_and_no_post(self):
+    def test_preflight_has_exact_34_canonical_urls_without_alternates_and_no_post(self):
         release = m.preflight(VERSION, self.fake)
         self.assertEqual(release.version, VERSION)
-        self.assertEqual(release.urls, sorted(m.ORIGIN+"/"+c+"/" for c in CODES))
+        self.assertEqual(release.urls, sorted(m.ORIGIN+"/"+c+"/"+suffix for c in CODES for suffix in ("","about/")))
         self.assertEqual(len(self.fake.calls), 3)
         self.assertFalse(self.fake.posts)
         self.assertEqual(m.default_version(), VERSION)
@@ -110,7 +110,7 @@ class IndexNowTests(unittest.TestCase):
         b = m.sitemap_urls(sitemap([m.ORIGIN+"/en/", m.HOME_URL]))
         self.assertEqual(a, b)
         self.assertEqual(m.Release(VERSION, a).fingerprint, m.Release(VERSION, b).fingerprint)
-        self.assertNotEqual(m.Release("0.18.0", a).fingerprint, m.Release(VERSION, a).fingerprint)
+        self.assertNotEqual(m.Release(VERSION+".other", a).fingerprint, m.Release(VERSION, a).fingerprint)
 
     def test_post_payload_and_duplicate_guard(self):
         release = m.preflight(VERSION, self.fake)

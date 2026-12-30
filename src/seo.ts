@@ -105,3 +105,12 @@ const cameraNotes:Record<Language,string>={
  ar:'تحقّق من كل إصابة مقترحة وأكّدها بنفسك.',
  tr:'Önerilen her isabeti kendin kontrol et ve onayla.'
 };
+
+export const aboutLabels:Record<Language,string>={
+ fi:'Tietoa palvelusta',en:'About Darts.bid',de:'Über Darts.bid',fr:'À propos de Darts.bid',
+ nl:'Over Darts.bid',et:'Teave Darts.bid kohta',lv:'Par Darts.bid',lt:'Apie Darts.bid',
+ nb:'Om Darts.bid',da:'Om Darts.bid',is:'Um Darts.bid',es:'Acerca de Darts.bid',pt:'Sobre o Darts.bid',
+ ru:'О Darts.bid',uk:'Про Darts.bid',ar:'حول Darts.bid',tr:'Darts.bid hakkında'
+};
+export const aboutCanonical=(lang:Language)=>canonicalFor(lang)+'about/';
+export const aboutAlternates=()=>[...languages.map(l=>({code:l.code,url:aboutCanonical(l.code)})),{code:'x-default',url:aboutCanonical('fi')}];

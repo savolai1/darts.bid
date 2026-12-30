@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {homeDescriptions,homeNames,homeTitle,canonicalFor,alternates,noScriptText} from '../src/seo.ts';
+import {homeDescriptions,homeNames,homeTitle,canonicalFor,alternates,noScriptText,aboutLabels,aboutCanonical,aboutAlternates} from '../src/seo.ts';
 import {languages,directionFor} from '../src/i18n.ts';
 import {manifestBase,languageAt,languagePath} from '../src/routing.ts';
 const dist = new URL('../dist/',import.meta.url);
@@ -44,15 +44,15 @@ test('v0.15: legacy root preserves entry point, canonical points to Finnish loca
  assert.equal(manifest.id,'./');assert.equal(manifest.start_url,'./');assert.equal(manifest.scope,'./');
 });
 
-test('v0.15: sitemap lists exactly 17 canonical URLs with alternate links',async()=>{
+test('v0.17: sitemap lists 34 canonical URLs in two separate alternate groups',async()=>{
  const robots=await read('robots.txt');
  assert.match(robots,/^User-agent: \*\nAllow: \/\n/);
  assert.match(robots,/^Sitemap: https:\/\/darts\.bid\/sitemap\.xml$/m);
  const sitemap=await read('sitemap.xml');
  assert.match(sitemap,/xmlns:xhtml="http:\/\/www.w3.org\/1999\/xhtml"/);
  const entries=[...sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)];
- assert.deepEqual(entries.map(m=>m[1].match(/<loc>(.*?)<\/loc>/)![1]),languages.map(l=>canonicalFor(l.code)));
- for(const [,entry] of entries)assert.deepEqual([...entry.matchAll(/<xhtml:link rel="alternate" hreflang="([^"]+)" href="([^"]+)"\/>/g)].map(m=>({code:m[1],url:m[2]})),alternates());
+ assert.deepEqual(entries.map(m=>m[1].match(/<loc>(.*?)<\/loc>/)![1]),[...languages.map(l=>canonicalFor(l.code)),...languages.map(l=>aboutCanonical(l.code))]);
+ for(const [i,[,entry]] of entries.entries())assert.deepEqual([...entry.matchAll(/<xhtml:link rel="alternate" hreflang="([^"]+)" href="([^"]+)"\/>/g)].map(m=>({code:m[1],url:m[2]})),i<languages.length?alternates():aboutAlternates());
  assert.doesNotMatch(sitemap,/#|<lastmod>|<changefreq>|<priority>|404\.html/);
  assert.match(await read('404.html'),/name="robots" content="noindex"/);
 });
@@ -64,7 +64,7 @@ test('v0.15: structured data and share metadata are correct in every language',a
   assert.equal(json['@context'],'https://schema.org');
   const [site,app,page]=json['@graph'];
   assert.equal(site['@type'],'WebSite');assert.equal(app['@type'],'WebApplication');assert.equal(page['@type'],'WebPage');
-  assert.equal(app.softwareVersion,'0.17.0');
+  assert.equal(app.softwareVersion,'0.17.1');
   assert.equal(site.url,'https://darts.bid/');assert.equal(app.url,canonicalFor(code));assert.equal(page.url,app.url);
   assert.equal(page.inLanguage,code);
   assert.deepEqual([...app.inLanguage].sort(),languages.map(l=>l.code).sort());
@@ -87,4 +87,40 @@ test('v0.15: routing supports root and prefixed hosts without interpreting arbit
  assert.equal(languageAt('/de/game/','/'),undefined);
  assert.equal(languageAt('/darts-pwa/ar/','/darts-pwa/'),'ar');
  assert.equal(languagePath('ar','/darts-pwa/'),'/darts-pwa/ar/');
+});
+
+test('v0.17: all about pages are accessible static HTML with a canonical, proper locale links and factual content',async()=>{
+ for(const {code} of languages){
+  const html=await read(code+'/about/index.html');
+  assert.match(html,new RegExp('<html lang="'+code+'" dir="'+directionFor(code)+'"'));
+  assert.ok(html.includes(aboutLabels[code]));
+  assert.equal(html.match(/<link rel="canonical" href="([^"]+)"/)![1],aboutCanonical(code));
+  assert.deepEqual(tags(html),aboutAlternates());
+  assert.match(html,/<meta name="robots" content="index, follow, max-image-preview:large"/);
+  assert.doesNotMatch(html,/<script[^>]+(?:src=|type="module")/);
+  const schema=JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)![1]);
+  assert.equal(schema['@type'],'AboutPage');assert.equal(schema.url,aboutCanonical(code));assert.equal(schema.inLanguage,code);
+  assert.equal(schema.about['@id'],canonicalFor(code)+'#app');
+  assert.equal([...html.matchAll(/<section>/g)].length,4);
+  assert.match(html,/101, 301, 501, 701/);assert.match(html,/Shanghai · Killer · Bob’s 27/);
+  assert.ok([...html.matchAll(/href="\.\.\/\.\.\/([a-z]+)\/about\/" hreflang="([a-z]+)"/g)].length===17);
+  assert.match(html,/<a class="open-app" href="\.\.\/"/);
+  assert.match(await read(code+'/index.html'),new RegExp('href="\\.\\./'+code+'/about/"'));
+  for(const path of [...html.matchAll(/(?:src|href)="(\.\.\/\.\.\/(?:about\.css|icons\/[^"]+))"/g)].map(m=>m[1]))assert.ok((await readFile(new URL(path,new URL(code+'/about/',dist)))).length>0,path);
+ }
+ assert.match(await read('fi/about/index.html'),/tarkkuutta ei ole vahvistettu fyysisellä taululla/);
+ assert.match(await read('en/about/index.html'),/accuracy has not been validated on a physical board/);
+ assert.match(await read('index.html'),/href="\.\/fi\/about\/"/);
+});
+
+test('v0.17: search crawler declarations and optional llms.txt link to public canonical pages',async()=>{
+ const robots=await read('robots.txt');
+ for(const bot of ['OAI-SearchBot','Claude-SearchBot','PerplexityBot','Googlebot','bingbot'])assert.ok(robots.includes('User-agent: '+bot+'\n'));
+ assert.match(robots,/User-agent: bingbot\nAllow: \//);
+ assert.doesNotMatch(robots,/Disallow:/);
+ const llms=await read('llms.txt');
+ assert.match(llms,/^# Darts.bid/);
+ for(const {code} of languages){assert.ok(llms.includes('('+canonicalFor(code)+')'));assert.ok(llms.includes('('+aboutCanonical(code)+')'));}
+ assert.doesNotMatch(await read('sitemap.xml'),/llms\.txt/);
+ assert.doesNotMatch(await read('sw.js'),/files = .*llms\.txt/);
 });

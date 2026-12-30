@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readdir,readFile} from 'node:fs/promises';
 import {runInNewContext} from 'node:vm';
 import {languages,translate} from '../src/i18n.ts';
-import {homeDescriptions,finnishHomeTitle,englishHomeTitle} from '../src/seo.ts';
+import {homeDescriptions,finnishHomeTitle,englishHomeTitle,aboutLabels} from '../src/seo.ts';
 const dir=new URL('../dist/assets/',import.meta.url);
 const js=await readFile(new URL((await readdir(dir)).find(f=>f.endsWith('.js'))!,dir),'utf8');
 // A small DOM facade exercises the built bundle's event handlers and rendered HTML.
@@ -207,6 +207,10 @@ test('v0.14: public setup copy is visible in all seventeen languages, homepage t
  for(const {code} of languages){
   home.click('choose-language',{value:code});
   assert.ok(home.app.innerHTML.includes(homeDescriptions[code]),code);
+  assert.ok(home.app.innerHTML.includes(
+    'href="/'+code+'/about/" target="_blank" rel="noopener">'
+    +aboutLabels[code]),code);
+
   assert.match(home.title(),/501/);
  }
  home.click('choose-language',{value:'en'});
@@ -261,7 +265,7 @@ test('v0.17: source page in all 17 languages, version-pinned links and no loss o
   m.click('choose-language',{value:code});m.click('screen',{value:'source'});
   assert.equal(m.hash(),'#source');assert.match(m.app.innerHTML,/data-value="source" aria-current="page"/);
   for(const key of ['Avoin lähdekoodi','Tarkastele lähdekoodia','Lataa lähdekoodi (ZIP)','Julkaistut versiot','Ilmoita ongelmasta','Lisenssi'])assert.ok(m.app.innerHTML.includes(translate(key,code)),code+' '+key);
-  for(const path of ['/tree/v0.17.0','/archive/refs/tags/v0.17.0.zip','/releases','/issues','/blob/v0.17.0/LICENSE','']){
+  for(const path of ['/tree/v0.17.1','/archive/refs/tags/v0.17.1.zip','/releases','/issues','/blob/v0.17.1/LICENSE','']){
    assert.ok(m.app.innerHTML.includes('href="https://github.com/savolai1/darts.bid'+path+'" target="_blank" rel="noopener noreferrer"'),path);
   }
   m.click('theme');m.click('screen',{value:'game'});assert.match(m.app.innerHTML,/<output[^>]*>60<\/output>/);

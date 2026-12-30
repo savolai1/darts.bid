@@ -1,4 +1,7 @@
-# Darts.bid – pistelaskuri v0.17.0
+# Darts.bid – pistelaskuri v0.17.1
+
+Versio v0.17.1 yhdistää avoimen lähdekoodin toiminnot ja 17 kielikohtaista palveluesittelyä. Sivustokartassa on 34 canonical-osoitetta.
+
 
 17-kielinen, mobiiliin suunniteltu Progressive Web App (PWA). Sama sovellus
 toimii Androidissa, iPhonessa ja tietokoneen selaimessa. Paikalliset pelit eivät tarvitse palvelinrajapintaa. Valinnainen verkkopeli käyttää omaa Cloudflare Worker -palvelua. Valinnainen käyttäjätili ja pilvisynkronointi käyttävät samaa Worker-palvelua. Ei mainoksia, analytiikkaa eikä ulkoisia fontteja.
@@ -11,11 +14,11 @@ toimii Androidissa, iPhonessa ja tietokoneen selaimessa. Paikalliset pelit eivä
 
 ## Source code / Lähdekoodi
 - [GitHub repository](https://github.com/savolai1/darts.bid)
-- [Download v0.17.0 source (ZIP)](https://github.com/savolai1/darts.bid/archive/refs/tags/v0.17.0.zip)
+- [Download v0.17.1 source (ZIP)](https://github.com/savolai1/darts.bid/archive/refs/tags/v0.17.1.zip)
 - [Releases](https://github.com/savolai1/darts.bid/releases) · [Issues](https://github.com/savolai1/darts.bid/issues)
 - License: [GNU AGPL v3.0 only](LICENSE) (SPDX: AGPL-3.0-only), for the project's own software. Third-party dependencies retain their respective licenses. See [ASSETS.md](ASSETS.md) for audio provenance and pre-publication checks.
 
-## Uutta v0.17.0:ssa – avoin lähdekoodi
+## Uutta v0.17.1:ssa – avoin lähdekoodi
 
 - Muut-valikon Avoin lähdekoodi -näkymä, GitHub-linkki alatunnisteessa.
 - Lähdekoodin tarkastelu ja ZIP-lataus vastaavat näkyvää versiota; julkaise aina
@@ -178,7 +181,7 @@ Vuoron summa -välilehti säilyttää aiemman näppäimistön ja kokonaispisteid
 ## Cloudflare-julkaisu
 
 Nykyinen frontend-julkaisu tapahtuu GitHub Actionsilla nykyiseen Cloudflare
-Workers -palveluun. Katso JULKAISU.md. Varmista v0.17.0 ja Offline-valmis ennen
+Workers -palveluun. Katso JULKAISU.md. Varmista v0.17.1 ja Offline-valmis ennen
 lentotilaa; älä muuta DNS-asetuksia tai poista selaindataa.
 
 ## Kokeile Fedoralla

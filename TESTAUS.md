@@ -1,4 +1,7 @@
-# Testaus v0.17.0
+# Testaus v0.17.1
+
+Versio v0.17.1 yhdistää avoimen lähdekoodin toiminnot ja 17 kielikohtaista palveluesittelyä. Sivustokartassa on 34 canonical-osoitetta.
+
 
 - Puhdas npm ci, TypeScript 5.9.3 -tarkistus, Vite 6.4.6 -tuotantokäännös, 17 kielisivun generointi ja 29 offline-resurssia.
 - 89 sovellustestiä ja 15 IndexNow-testiä; 104 testiä yhteensä.
