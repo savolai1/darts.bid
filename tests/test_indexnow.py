@@ -110,7 +110,7 @@ class IndexNowTests(unittest.TestCase):
         b = m.sitemap_urls(sitemap([m.ORIGIN+"/en/", m.HOME_URL]))
         self.assertEqual(a, b)
         self.assertEqual(m.Release(VERSION, a).fingerprint, m.Release(VERSION, b).fingerprint)
-        self.assertNotEqual(m.Release("0.17.0", a).fingerprint, m.Release(VERSION, a).fingerprint)
+        self.assertNotEqual(m.Release("0.18.0", a).fingerprint, m.Release(VERSION, a).fingerprint)
 
     def test_post_payload_and_duplicate_guard(self):
         release = m.preflight(VERSION, self.fake)

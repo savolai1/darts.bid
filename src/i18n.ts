@@ -1,3 +1,4 @@
+import {sourceLabels} from './locales/open-source.ts';
 import {newEnglish,newLabels} from './locales/v13.ts';
 import es from './locales/es.ts';
 import pt from './locales/pt.ts';
@@ -152,6 +153,7 @@ export const translations:Record<string,string>={
 };
 export const dictionaries:Record<Exclude<Language,'fi'>,Record<string,string>>={en:translations,de,fr,nl,et,lv,lt,nb,da,is,es,pt,ru,uk,ar,tr};
 for(const [key,value] of Object.entries(newEnglish)){if(!(key in translations))translations[key]=value;for(const [code,dict] of Object.entries(dictionaries)){if(!(key in dict))dict[key]=newLabels[code]?.[key]??value;}}
+for(const [code,dict] of Object.entries(dictionaries))Object.assign(dict,sourceLabels[code as keyof typeof sourceLabels]);
 const regex=new RegExp('(?<![\\p{L}\\p{N}])(?:'+Object.keys(translations).sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\p{L}\\p{N}])','gu');
 export const translate=(text:string,lang:Language)=>lang==='fi'?text:text.replace(regex,m=>dictionaries[lang][m]??translations[m]??m);
 // User values are escaped and temporarily marked so names are never translated.

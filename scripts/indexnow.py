@@ -30,7 +30,7 @@ KEY_URL = f"{ORIGIN}/{KEY}.txt"
 SITEMAP_URL = f"{ORIGIN}/sitemap.xml"
 HOME_URL = f"{ORIGIN}/fi/"
 ENDPOINT = "https://api.indexnow.org/indexnow"
-STANDALONE_VERSION = "0.16.0"
+STANDALONE_VERSION = "0.17.0"
 NS = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
 MAX_XML = 10 * 1024 * 1024
 MAX_HTML = 2 * 1024 * 1024
@@ -290,7 +290,7 @@ def main(argv: list[str] | None = None) -> int:
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--check", action="store_true", help="Tarkista julkaisu, älä lähetä ilmoitusta (oletus).")
     modes.add_argument("--submit", action="store_true", help="Lähetä tarkistettu julkaisu IndexNow-palvelulle.")
-    parser.add_argument("--version", default=default_version(), help="Odotettu julkaisuversio, esim. 0.16.0.")
+    parser.add_argument("--version", default=default_version(), help="Odotettu julkaisuversio, esim. 0.17.0.")
     parser.add_argument("--force", action="store_true", help="Lähetä myös aiemmin ilmoitettu julkaisu; vain tarvittaessa.")
     args = parser.parse_args(argv)
     if args.force and not args.submit:

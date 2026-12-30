@@ -64,7 +64,7 @@ test('v0.15: structured data and share metadata are correct in every language',a
   assert.equal(json['@context'],'https://schema.org');
   const [site,app,page]=json['@graph'];
   assert.equal(site['@type'],'WebSite');assert.equal(app['@type'],'WebApplication');assert.equal(page['@type'],'WebPage');
-  assert.equal(app.softwareVersion,'0.16.0');
+  assert.equal(app.softwareVersion,'0.17.0');
   assert.equal(site.url,'https://darts.bid/');assert.equal(app.url,canonicalFor(code));assert.equal(page.url,app.url);
   assert.equal(page.inLanguage,code);
   assert.deepEqual([...app.inLanguage].sort(),languages.map(l=>l.code).sort());

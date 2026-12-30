@@ -20,7 +20,7 @@ import {boardSvg} from './board.ts';
 import {botVisit} from './bot.ts';
 import {emptyArchive,beginMatch,syncMatch,decodeStore,encodeStore,createProfile,renameProfile,recordSession,profileStats,type Active} from './archive.ts';
 import {defaults,newSession,applyEvent,undoEvent,restoreSession,migrateLegacy,legWinner,playerStats,cricketStats,type Config,type Session,type Event as GameEvent,type Mode} from './session.ts';
-const VERSION='0.16.0';const KEY='darts-pwa.session.v2';const LEGACY='darts-pwa.game.v1';
+const VERSION='0.17.0';const KEY='darts-pwa.session.v2';const LEGACY='darts-pwa.game.v1';
 const app=document.querySelector<HTMLDivElement>('#app')!;
 const accountId=selectedAccount();const STORE=scopedKey(guestStore,accountId);const EXTRA=scopedKey('darts-pwa.extras.v4',accountId);
 let session:Session|null=null;let storageWarning=false;let archive=emptyArchive();let active:Active|null=null;let migrated=false;
@@ -29,7 +29,7 @@ let config:Config=session?{...session.config,names:[...session.config.names]}:de
 let botTimer:number|undefined;let botPaused=false;
 const sections=[
  ['game','Peli','target'],['online','Verkkopeli','globe'],['training','Harjoittelu','activity'],['tournaments','Turnaukset','trophy'],
- ['profiles','Pelaajat','users'],['history','Historia','history'],['statistics','Tilastot','chart'],['account','Oma tili','user']
+ ['profiles','Pelaajat','users'],['history','Historia','history'],['statistics','Tilastot','chart'],['source','Avoin lähdekoodi','code'],['account','Oma tili','user']
 ] as const;
 type Screen=typeof sections[number][0];
 const isScreen=(v:string):v is Screen=>sections.some(([id])=>id===v);
@@ -113,13 +113,28 @@ const iconPaths:Record<string,string>={
  language:'<path d="M3 5h12M9 3v2M13 5c-1 6-4 9-9 12M5 8c1 3 3 5 6 7M13 20l5-12 5 12M15 16h6"/>',
  volume:'<path d="M3 9h4l5-4v14l-5-4H3zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>',
  mute:'<path d="M3 9h4l5-4v14l-5-4H3zM16 9l5 6M21 9l-5 6"/>',
+ code:'<path d="m8 6-6 6 6 6m8-12 6 6-6 6m-2-15-4 18"/>',
+ external:'<path d="M14 3h7v7m0-7L10 14M21 14v7H3V3h7"/>',
  download:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>'
 };
 function icon(name:string){return `<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${iconPaths[name]}</svg>`;}
 function nav(){
  const item=([v,n,i]:typeof sections[number])=>`<a href="#${v}" class="nav-link ${screen===v?'selected':''}" data-action="screen" data-value="${v}"${screen===v?' aria-current="page"':''}>${icon(i)}<span>${n}</span>${v!=='game'&&screen===v?'<span class="nav-check" aria-hidden="true">✓</span>':''}</a>`;
  const moreActive=screen!=='game'&&screen!=='account';
- return `<nav class="app-nav" aria-label="Sovelluksen osiot"><div class="nav-top">${item(sections[0])}<button type="button" class="nav-link more-toggle ${moreActive?'selected':''}" data-action="more" aria-controls="more-options" aria-expanded="false">${icon('menu')}<span>Muut</span><span class="more-chevron">${icon('chevron')}</span></button></div><div id="more-options" class="more-options" hidden>${sections.slice(1,7).map(item).join('')}</div></nav>`;
+ return `<nav class="app-nav" aria-label="Sovelluksen osiot"><div class="nav-top">${item(sections[0])}<button type="button" class="nav-link more-toggle ${moreActive?'selected':''}" data-action="more" aria-controls="more-options" aria-expanded="false">${icon('menu')}<span>Muut</span><span class="more-chevron">${icon('chevron')}</span></button></div><div id="more-options" class="more-options" hidden>${sections.slice(1,-1).map(item).join('')}</div></nav>`;
+}
+const repository='https://github.com/savolai1/darts.bid';
+function sourceView(){
+ const tag='v'+VERSION;
+ const versionURL=repository+'/tree/'+tag;
+ const items=[
+  ['code','Tarkastele lähdekoodia',versionURL],
+  ['download','Lataa lähdekoodi (ZIP)',repository+'/archive/refs/tags/'+tag+'.zip'],
+  ['history','Julkaistut versiot',repository+'/releases'],
+  ['activity','Ilmoita ongelmasta',repository+'/issues'],
+  ['code','Lisenssi',repository+'/blob/'+tag+'/LICENSE'],
+ ];
+ return `<section class="intro"><h1>Avoin lähdekoodi</h1><p>Darts.bid · <bdi>AGPL-3.0-only</bdi> · <bdi>${tag}</bdi></p></section><section class="panel source-panel">${items.map(([i,label,url])=>`<a class="source-link" href="${url}" target="_blank" rel="noopener noreferrer">${icon(i)}<span>${label}</span>${icon('external')}</a>`).join('')}<p class="muted">Linkit avaavat GitHubin uuteen välilehteen. Internet-yhteys tarvitaan.</p></section>`;
 }
 function moreOpen(){return document.querySelector<HTMLElement>('#more-options')?.hidden===false;}
 function moreMenu(open:boolean,focus=false){
@@ -220,7 +235,7 @@ function practiceView(s:Session){const l=s.current;if(l.mode==='clock'){const hi
  if(l.mode!=='score')return '';const total=l.visits.reduce((a,b)=>a+b,0);return `<section class="panel practice"><span class="muted">${l.visits.length} / 10 vuoroa</span><progress max="10" value="${l.visits.length}"></progress><h2>${total} pistettä</h2><p>KA ${fmt(l.visits.length?total/l.visits.length:0)} · Paras ${Math.max(0,...l.visits)}</p></section>${l.visits.length===10?winPanel(s):`<section class="panel scoring"><div class="entry-top"><label>Heittovuoron pisteet</label><output id="entry-display" aria-live="polite">${entryDisplay()}</output></div>${scoringControls()}</section>`}`;}
 function statView(s:Session){if(practice(s.config.mode)||isSpecial(s.config.mode))return '';return `<section class="panel stats"><button class="link stats-toggle" data-action="stats" aria-expanded="${showStats}">Ottelutilastot <span>${showStats?'−':'+'}</span></button>${showStats?s.config.names.map((name,i)=>{if(s.config.mode==='cricket'){const st=cricketStats(s,i);return `<div class="stat-player"><h2>${esc(name)}</h2><div class="stat-grid">${[['MPR',fmt(st.mpr)],['Merkit',st.marks],['Tikat',st.darts],['Pisteet',st.points]].map(([k,v])=>`<div><small>${k}</small><strong>${v}</strong></div>`).join('')}</div></div>`;}const st=playerStats(s,i);return `<div class="stat-player"><h2>${esc(name)}</h2><div class="stat-grid">${[['3 tikan KA',fmt(st.average)],['Paras vuoro',st.best],['100+',st.hundred],['140+',st.oneforty],['180',st.max],['Paras lopetus',st.checkout],['Tikat',st.darts],['Yliheitot',st.busts]].map(([k,v])=>`<div><small>${k}</small><strong>${v}</strong></div>`).join('')}</div></div>`;}).join('')+`<p class="muted">${s.config.mode==='cricket'?'MPR = merkit per 3 tikkaa (sulkevat ja pisteitä tuottavat osumat).':'Tilastot koko ottelusta. Normaalit vuorot ja yliheitot 3 tikkaa; lopetuksessa valittu tikkamäärä. 100+ ja 140+ sisältävät myös suuremmat tulokset.'}</p>`:''}</section>`;}
 function playView(s:Session){const l=s.current;return `<section class="game-top"><div><div class="eyebrow">${s.config.mode==='x01'?`X01 / ${s.config.doubleOut?'DOUBLE OUT':'STRAIGHT OUT'}`:practice(s.config.mode)?'HARJOITTELU':isSpecial(s.config.mode)?specialNames[s.config.mode]:'CRICKET'}</div><h1 class="game-title">${modeName(s.config)}</h1></div><button class="secondary compact" data-action="setup">Uusi peli</button></section>${matchInfo(s)}${l.mode==='x01'?x01View(s,l.game):l.mode==='cricket'?cricketView(s,l.game):'game' in l?specialView(l.game as SpecialGame,s.config.names,esc,winPanel(s)):practiceView(s)}<div id="feedback" role="status" class="feedback">${esc(tr(message))}</div><button class="secondary" data-action="undo" ${!s.events.length||extra.locked.includes(active?.id??'')?'disabled':''}>↶ Peru edellinen tapahtuma</button>${statView(s)}`;}
-function render(){app.innerHTML=localizeMarkup(`${header()}${nav()}<main id="main-content" tabindex="-1">${installPanel()}${screen==='profiles'?profilesView():screen==='history'?historyView():screen==='statistics'?statisticsView():screen==='training'?trainingView(extra,archive,esc,trainingSetup,dateText):screen==='tournaments'?tournamentsView(extra,tournamentSelected,esc):screen==='account'?accountView(account,archive,guestArchive().profiles.length,esc):screen==='online'?onlineView(online,esc,fmt,archive.matches.some(m=>m.id==='online-'+online.room?.code)):setup?setupView():playView(session!)}</main><footer><span>v${VERSION} · ${accountId?'Tilin paikallinen kopio':'Paikallinen peli'}</span><span id="offline-state">${offlineReady?'● Offline-valmis':offlineState}</span></footer>${storageWarning?'<p class="warning" role="alert">Paikallista tallennusta ei voitu lukea tai käyttää. Peli saattaa kadota sivun sulkeutuessa.</p>':''}`,lang);if(document.documentElement){document.documentElement.lang=lang;document.documentElement.setAttribute('dir',directionFor(lang));}document.title=screen==='game'?homeTitle(lang):'Darts.bid – '+tr(sections.find(([v])=>v===screen)![1]);scheduleBot();}
+function render(){app.innerHTML=localizeMarkup(`${header()}${nav()}<main id="main-content" tabindex="-1">${installPanel()}${screen==='profiles'?profilesView():screen==='history'?historyView():screen==='statistics'?statisticsView():screen==='training'?trainingView(extra,archive,esc,trainingSetup,dateText):screen==='tournaments'?tournamentsView(extra,tournamentSelected,esc):screen==='source'?sourceView():screen==='account'?accountView(account,archive,guestArchive().profiles.length,esc):screen==='online'?onlineView(online,esc,fmt,archive.matches.some(m=>m.id==='online-'+online.room?.code)):setup?setupView():playView(session!)}</main><footer><span>v${VERSION} · ${accountId?'Tilin paikallinen kopio':'Paikallinen peli'}</span><a class="footer-source" href="${repository}" target="_blank" rel="noopener noreferrer">${icon('code')}<span>GitHub</span></a><span id="offline-state">${offlineReady?'● Offline-valmis':offlineState}</span></footer>${storageWarning?'<p class="warning" role="alert">Paikallista tallennusta ei voitu lukea tai käyttää. Peli saattaa kadota sivun sulkeutuessa.</p>':''}`,lang);if(document.documentElement){document.documentElement.lang=lang;document.documentElement.setAttribute('dir',directionFor(lang));}document.title=screen==='game'?homeTitle(lang):'Darts.bid – '+tr(sections.find(([v])=>v===screen)![1]);scheduleBot();}
 function resetInput(){entry='';hits=[];multiplier=1;pending=false;message='';}
 function botReady(){return screen==='game'&&!setup&&!!session?.config.botLevel&&session.current.mode==='x01'&&session.current.game.turn===1&&session.current.game.winner===null;}
 function runBot(){if(!botReady()||!session||session.current.mode!=='x01')return;botPaused=false;const g=session.current.game;action({type:'x01-darts',hits:botVisit(g.players[1].remaining,g.doubleOut,session.config.botLevel!)});}

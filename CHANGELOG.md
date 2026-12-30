@@ -1,5 +1,11 @@
 # Muutoshistoria
 
+## v0.17.0
+- AGPL-3.0-only-lisenssi ja GitHub-linkki alatunnisteessa.
+- Avoin lähdekoodi -näkymä Muut-valikossa: tagikohtainen lähdekoodi ja ZIP, julkaisut, virheilmoitukset ja lisenssi. 17 kielen luonnoskäännökset.
+- README sisältää PWA-asennuslinkin; nykyinen sovellusasennus ja Cloudflare-työnkulku säilyvät. Ei APK:ta.
+- Ei uusia riippuvuuksia, Worker- tai tallennusavainmuutoksia.
+
 ## v0.16.0
 - Pysyvä IndexNow-avain juurihakemistoon ja Python-standardikirjastoon perustuva julkaisun jälkeinen ilmoituskomento.
 - Tarkistetaan tuotannon avain, versionumero ja sivustokartan omat HTTPS-canonical-osoitteet ennen POST-pyyntöä.

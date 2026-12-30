@@ -1,4 +1,14 @@
-# Testaus v0.16.0
+# Testaus v0.17.0
+
+- Puhdas npm ci, TypeScript 5.9.3 -tarkistus, Vite 6.4.6 -tuotantokäännös, 17 kielisivun generointi ja 29 offline-resurssia.
+- 89 sovellustestiä ja 15 IndexNow-testiä; 104 testiä yhteensä.
+- Uudet regressiotestit: 17 kielellä Avoin lähdekoodi -näkymä, GitHub-linkit, tagikohtaiset lähdekoodilinkit, teeman vaihto, kesken olevan vuoron säilyminen ja nykyinen PWA-asennusohje.
+- npm audit --audit-level=high: 0 tunnettua haavoittuvuutta auditoinnin hetkellä. Wrangler frontend dry-run onnistui. Tuotantoon ei julkaistu.
+- Git-arkiston tekstitiedostoissa ei löytynyt tyypillisiä yksityisen avaimen ja tunnuksen muotoja alustavassa tarkistuksessa. Arkisto ei sisällä Git-historiaa, joten historian tarkistus ja aineistojen jakeluoikeuksien varmistus (ASSETS.md) on tehtävä ennen julkistamista.
+- Käännökset ovat luonnoksia; fyysistä puhelinta, visuaalista selaintestiä ja GitHub-linkkien todellista toimivuutta ei tarkistettu. Selaimessa ei vielä testattu PWA-asennusta. Vite huomauttaa yli 500 kB:n JS-bundlesta (noin 517 kB); käännös onnistui.
+- Ei uusia riippuvuuksia, Worker- tai tallennusavainmuutoksia. Alkuperäisiä äänitiedostoja ei muutettu.
+
+## Edellisen version testit (v0.16.0)
 
 102/102 automaattista testiä läpäisty: 87 sovellustestiä ja 15 IndexNow-testiä. TypeScript 5.9.3 -tarkistus, Vite 6.4.1 -tuotantokäännös, 17 kielisivun generointi ja 29 offline-resurssin service worker -generointi onnistuneet.
 

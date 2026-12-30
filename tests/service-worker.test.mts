@@ -47,7 +47,7 @@ test('canonical launch URL survives Cloudflare-style redirect and offline naviga
   for(const {code} of languages){const r=await dispatch('fetch',{request:{method:'GET',mode:'navigate',url:base+code+'/?test=1'}}) as Response;assert.equal(r.ok,true);assert.match(await r.text(),new RegExp('<html lang="'+code+'"'));}
   assert.equal(await dispatch('fetch',{request:{method:'GET',mode:'navigate',url:base+'unknown/'}}),undefined);
   for(const key of data.keys())if(key!==base){const asset=await dispatch('fetch',{request:{method:'GET',mode:'cors',url:key}}) as Response;assert.equal(asset.ok,true);}
-  let status: any;const ports=[{postMessage:(v:unknown)=>status=v}];await dispatch('message',{data:{type:'OFFLINE_STATUS'},ports});assert.equal(status.ready,true);assert.equal(status.version,'0.16.0');
+  let status: any;const ports=[{postMessage:(v:unknown)=>status=v}];await dispatch('message',{data:{type:'OFFLINE_STATUS'},ports});assert.equal(status.ready,true);assert.equal(status.version,'0.17.0');
   data.delete(base+'ar/');await dispatch('message',{data:{type:'OFFLINE_STATUS'},ports});assert.equal(status.ready,false);
  } finally {server.closeAllConnections();server.close();}
 });

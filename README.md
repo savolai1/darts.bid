@@ -1,7 +1,27 @@
-# Darts.bid – pistelaskuri v0.16.0
+# Darts.bid – pistelaskuri v0.17.0
 
 17-kielinen, mobiiliin suunniteltu Progressive Web App (PWA). Sama sovellus
 toimii Androidissa, iPhonessa ja tietokoneen selaimessa. Paikalliset pelit eivät tarvitse palvelinrajapintaa. Valinnainen verkkopeli käyttää omaa Cloudflare Worker -palvelua. Valinnainen käyttäjätili ja pilvisynkronointi käyttävät samaa Worker-palvelua. Ei mainoksia, analytiikkaa eikä ulkoisia fontteja.
+
+## Install / Asenna Darts.bid
+- **[Open Darts.bid / Avaa sovellus](https://darts.bid/)** – Android, iPhone, desktop.
+- Android: browser menu → Install app / Add to home screen.
+- iPhone: Safari → Share → Add to Home Screen; open as a web app where offered.
+- No APK, no app store, no separate GitHub Pages installation.
+
+## Source code / Lähdekoodi
+- [GitHub repository](https://github.com/savolai1/darts.bid)
+- [Download v0.17.0 source (ZIP)](https://github.com/savolai1/darts.bid/archive/refs/tags/v0.17.0.zip)
+- [Releases](https://github.com/savolai1/darts.bid/releases) · [Issues](https://github.com/savolai1/darts.bid/issues)
+- License: [GNU AGPL v3.0 only](LICENSE) (SPDX: AGPL-3.0-only), for the project's own software. Third-party dependencies retain their respective licenses. See [ASSETS.md](ASSETS.md) for audio provenance and pre-publication checks.
+
+## Uutta v0.17.0:ssa – avoin lähdekoodi
+
+- Muut-valikon Avoin lähdekoodi -näkymä, GitHub-linkki alatunnisteessa.
+- Lähdekoodin tarkastelu ja ZIP-lataus vastaavat näkyvää versiota; julkaise aina
+  vastaava Git-tagi ennen tuotantojulkaisua.
+- 17 kielen luonnoskäännökset, vaalea/tumma teema sekä arabian RTL-asettelu.
+- Nykyinen PWA-asennus, välimuisti, pelit ja Worker-rajapinta säilyvät.
 
 ## Uutta v0.16.0:ssa – IndexNow (vaihe 5/9)
 
@@ -157,7 +177,9 @@ Vuoron summa -välilehti säilyttää aiemman näppäimistön ja kokonaispisteid
 
 ## Cloudflare-julkaisu
 
-Lataa `dist/`-kansion sisältö ZIP-pakettina nykyisen Darts-projektin uuteen julkaisuun. ZIPin juureen tulevat index.html, sw.js, manifest.webmanifest, sitemap.xml, robots.txt, 404.html, 17 kielihakemistoa, assets/ ja icons/. DNS-asetuksia ei muuteta. Sulje vanhan version ikkunat ja avaa sovellus uudelleen verkossa. Varmista v0.16.0 ja Offline-valmis ennen lentotilaa.
+Nykyinen frontend-julkaisu tapahtuu GitHub Actionsilla nykyiseen Cloudflare
+Workers -palveluun. Katso JULKAISU.md. Varmista v0.17.0 ja Offline-valmis ennen
+lentotilaa; älä muuta DNS-asetuksia tai poista selaindataa.
 
 ## Kokeile Fedoralla
 
@@ -192,33 +214,17 @@ lataa sivu uudelleen; voit jatkaa peliä. localhost kelpaa service workerille;
 puhelimella käytä HTTPS-julkaisua, koska tavallinen lähiverkon HTTP-osoite
 ei yleensä tue service workeria.
 
-## Julkaisu GitHub Pagesiin
+## Julkaisu GitHubista
 
-1. Luo GitHubissa uusi **julkinen**, tyhjä repository, esimerkiksi `darts-pwa`.
-2. Pura ZIP ja avaa projektin kansio. Älä poista piilotettua .github-kansiota.
-3. Korvaa alla KÄYTTÄJÄ omalla GitHub-tunnuksellasi.
+Nykyinen tuotantojulkaisu rakentuu ja julkaistaan Cloudflareen GitHub Actions
+-työnkululla `.github/workflows/deploy-frontend.yml` main-haaran päivityksestä.
+Katso JULKAISU.md. Varmista ennen julkaisua, että repository on julkinen, tagi
+vastaa julkaistavaa lähdekoodia ja julkiseen jakeluun on tarvittavat oikeudet.
+Erillistä GitHub Pages -julkaisua ei tarvita.
 
-```bash
-git init -b main
-git add .
-git commit -m "Darts PWA v0.4.0"
-git remote add origin https://github.com/KÄYTTÄJÄ/darts-pwa.git
-git push -u origin main
-```
-
-4. GitHubissa repository → Settings → Pages → Build and deployment →
-   Source: **GitHub Actions**.
-5. Jos ensimmäinen työnkulku ei onnistunut ennen Pages-asetuksen tekemistä,
-   avaa Actions → Publish GitHub Pages → Run workflow (tai aja epäonnistunut
-   ajo uudelleen).
-6. Julkaisun osoite löytyy Pages-asetuksista. Esimerkiksi
-   `https://KÄYTTÄJÄ.github.io/darts-pwa/`.
-
-Työnkulku testaa sovelluksen, kääntää TypeScriptin ja julkaisee dist-kansion.
-Vite käyttää suhteellista base-asetusta; manifest ja service worker toimivat
-myös repositoryn alihakemistossa. Erillinen Pages-ZIP sisältää valmiin dist-kansion sisällön; lähdekoodipakettiin ei tarvitse lisätä dist-kansiota (GitHub Actions rakentaa sen uudelleen).
-Voit halutessasi julkaista dist-kansion sellaisenaan millä tahansa staattisella
-HTTPS-palvelimella.
+Voit itse ylläpitää staattista sovellusta rakentamalla `npm ci && npm run build`
+ja tarjoamalla dist-hakemiston HTTPS-palvelimella. Verkkopeli ja tilit tarvitsevat
+sopivasti konfiguroidun Worker-palvelun.
 
 ## Asennus puhelimeen
 
@@ -251,7 +257,4 @@ version aktivoituessa. Pelitallennus on erillinen välimuistista.
 - `public/` – manifest ja kuvakkeet
 - `scripts/build-sw.mjs` – offline-välimuistin generointi
 - `tests/game.test.mts` – automaattiset sääntötestit
-- `.github/workflows/pages.yml` – GitHub Actions -julkaisutyönkulku
-
-Lähdekoodi on mukana ja muokattavissa. Julkista uudelleenkäyttöä varten
-lisää haluamasi avoimen lähdekoodin lisenssi ennen julkaisua.
+- `.github/workflows/deploy-frontend.yml` – GitHub Actions -julkaisutyönkulku

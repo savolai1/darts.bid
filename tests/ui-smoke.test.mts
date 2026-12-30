@@ -71,7 +71,7 @@ test('built UI: online room creation, WebSocket state, scoring and archive while
 
 test('v0.6: all sections in logical order, history navigation and partial visit survives',()=>{
  const m=mount();const nav=m.app.innerHTML.match(/<nav[\s\S]*?<\/nav>/)![0];
- assert.deepEqual([...nav.matchAll(/data-value="([^"]+)"/g)].map(x=>x[1]),['game','online','training','tournaments','profiles','history','statistics']);
+ assert.deepEqual([...nav.matchAll(/data-value="([^"]+)"/g)].map(x=>x[1]),['game','online','training','tournaments','profiles','history','statistics','source']);
  assert.match(nav,/aria-current="page"/);assert.match(m.app.innerHTML,/DARTS<span>\.bid<\/span>/);
  m.setForm({mode:'x01',start:'501',doubleOut:'on',player:['A'],format:'single'});m.submit();
  m.click('multiplier',{value:'3'});m.click('dart',{target:'20'});
@@ -97,13 +97,13 @@ test('v0.7: guest play does not call account API, account scope does not expose 
  guest.click('screen',{value:'account'});assert.match(guest.app.innerHTML,/Luo tili/);assert.match(guest.app.innerHTML,/Tiliavain/);
 });
 
-test('v0.8: only game and More visible; all six links in disclosure',()=>{
+test('v0.8: only game and More visible; all seven links in disclosure',()=>{
  const m=mount();const nav=m.app.innerHTML.match(/<nav[\s\S]*?<\/nav>/)![0];
  const top=nav.match(/<div class="nav-top">([\s\S]*?)<\/div>/)![1];
  assert.deepEqual([...top.matchAll(/data-value="([^"]+)"/g)].map(x=>x[1]),['game']);
  assert.match(top,/data-action="more" aria-controls="more-options" aria-expanded="false"/);
  const options=nav.match(/<div id="more-options" class="more-options" hidden>([\s\S]*?)<\/div>/)![1];
- assert.deepEqual([...options.matchAll(/data-value="([^"]+)"/g)].map(x=>x[1]),['online','training','tournaments','profiles','history','statistics']);
+ assert.deepEqual([...options.matchAll(/data-value="([^"]+)"/g)].map(x=>x[1]),['online','training','tournaments','profiles','history','statistics','source']);
  m.click('more');assert.equal(m.nodes.get('#more-options').hidden,false);assert.equal(m.nodes.get('.more-toggle')['aria-expanded'],'true');
  m.click('more');assert.equal(m.nodes.get('#more-options').hidden,true);
  m.click('more');m.outside();assert.equal(m.nodes.get('#more-options').hidden,true);
@@ -252,4 +252,27 @@ test('v0.15: app also retains shared assets and language links under a GitHub-st
  m.click('choose-language',{value:'nb'});
  assert.equal(m.path(),'/darts-pwa/nb/');
  assert.match(m.app.innerHTML,/href="\/darts-pwa\/en\/" hreflang="en"/);
+});
+
+test('v0.17: source page in all 17 languages, version-pinned links and no loss of current darts',()=>{
+ const m=mount();m.setForm({mode:'x01',start:'501',doubleOut:'on',player:['A'],format:'single'});m.submit();
+ m.click('multiplier',{value:'3'});m.click('dart',{target:'20'});
+ for(const {code} of languages){
+  m.click('choose-language',{value:code});m.click('screen',{value:'source'});
+  assert.equal(m.hash(),'#source');assert.match(m.app.innerHTML,/data-value="source" aria-current="page"/);
+  for(const key of ['Avoin lähdekoodi','Tarkastele lähdekoodia','Lataa lähdekoodi (ZIP)','Julkaistut versiot','Ilmoita ongelmasta','Lisenssi'])assert.ok(m.app.innerHTML.includes(translate(key,code)),code+' '+key);
+  for(const path of ['/tree/v0.17.0','/archive/refs/tags/v0.17.0.zip','/releases','/issues','/blob/v0.17.0/LICENSE','']){
+   assert.ok(m.app.innerHTML.includes('href="https://github.com/savolai1/darts.bid'+path+'" target="_blank" rel="noopener noreferrer"'),path);
+  }
+  m.click('theme');m.click('screen',{value:'game'});assert.match(m.app.innerHTML,/<output[^>]*>60<\/output>/);
+ }
+ const deep=mount({}, {}, '/en/#source');assert.equal(deep.title(),'Darts.bid – Open source');
+});
+
+test('v0.17: existing PWA installation instructions are still available from source screen',()=>{
+ const m=mount();m.click('screen',{value:'source'});
+ assert.match(m.app.innerHTML,/data-action="install"/);
+ m.click('install');assert.match(m.app.innerHTML,/Asenna puhelimeen/);assert.match(m.app.innerHTML,/Android/);assert.match(m.app.innerHTML,/iPhone/);
+ m.click('install');assert.doesNotMatch(m.app.innerHTML,/class="panel install-panel"/);
+ assert.match(m.app.innerHTML,/Avoin lähdekoodi/);
 });

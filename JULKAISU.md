@@ -1,12 +1,30 @@
-# Darts.bid v0.16.0 – julkaisu
+# Darts.bid v0.17.0 – julkaisu
 
-**v0.16.0 lisää IndexNow-ilmoitukset (vaihe 5/9).** Siirry suoraan Pages-julkaisuun (kohta 2), jos Worker v0.7.0 on jo käytössä tai käytät vain paikallista sovellusta. Jos käyttäjätilien Worker v0.7.0 jäi aiemmin julkaisematta, kohta 1 on valinnainen aiemman tilituen käyttöönotto. Käyttäjätilit tarvitsevat vähintään aiemman Worker v0.7.0:n; tämä julkaisu ei tarvitse Worker-päivitystä. Sama Cloudflare-projekti, nimi ja api.darts.bid-reitti säilyvät. v1-migraatiota ei poisteta; v2 lisää DartsAccount-luokan. Älä poista aiempaa Worker-palvelua tai huoneiden namespacea.
+**v0.17.0 lisää AGPL-lisenssin ja GitHub-lähdekoodilinkit; IndexNow säilyy.** Käytä suoraan GitHub Actions -julkaisua (alla), jos Worker v0.7.0 on jo käytössä tai käytät vain paikallista sovellusta. Jos käyttäjätilien Worker v0.7.0 jäi aiemmin julkaisematta, kohta 1 on valinnainen aiemman tilituen käyttöönotto. Käyttäjätilit tarvitsevat vähintään aiemman Worker v0.7.0:n; tämä julkaisu ei tarvitse Worker-päivitystä. Sama Cloudflare-projekti, nimi ja api.darts.bid-reitti säilyvät. v1-migraatiota ei poisteta; v2 lisää DartsAccount-luokan. Älä poista aiempaa Worker-palvelua tai huoneiden namespacea.
 
 Kamerapisteytys toimii selaimen kameralla HTTPS-sivulla. Tarkkuus fyysisellä taululla on vielä testaamatta. Uusien pelimuotojen arkiston pilvisynkronointia käytettäessä päivitä kaikki laitteet ensin tähän versioon.
 
+## Suositeltu julkaisu: GitHub Actions
+
+1. Tarkista nykyinen repository sekä koko Git-historia salaisuuksien varalta
+   (myös vanhat ja poistetut tiedostot sekä haarat/tagit). Tarkista ASSETS.md:n
+   aineistojen jakeluoikeudet. Julkista muutokset vasta tarkistusten jälkeen.
+2. Aja `npm ci && npm test && npm run test:indexnow`.
+3. Tee commit, jossa on kaikki v0.17.0-muutokset. Varmista ettei tagi v0.17.0
+   ole jo käytössä toiselle commitille. Älä korvaa vanhaa tagia.
+4. Luo tagi `git tag -a v0.17.0 -m "Darts.bid v0.17.0"`. Kun repository
+   on valmis julkiseen jakeluun, julkaise commit ja tagi samalla kertaa:
+   `git push --atomic origin main v0.17.0`.
+5. GitHub Actions julkaisee frontendin main-haaran päivityksen jälkeen
+   nykyiselle darts.bid-verkkotunnukselle. Tarkista ajo ja halutessasi
+   luo GitHub Releases -julkaisu kyseiselle olemassa olevalle tagille.
+6. Varmista tagiin osoittavat lähdekoodi- ja ZIP-linkit kirjautumattomana,
+   molemmat teemat, PWA:n offline-valmius ja asennus puhelimella.
+   API-Workeria ei tarvitse julkaista uudelleen tämän päivityksen vuoksi.
+
 ## Arkkitehtuuri
 
-- Nykyinen darts.bid: Cloudflare Pages, sama projekti ja verkkotunnus, ei muutosta vanhaan selaindataan.
+- Nykyinen darts.bid: Cloudflare Workers -staattiset resurssit (wrangler.frontend.jsonc), sama palvelu ja verkkotunnus, ei muutosta vanhaan selaindataan.
 - api.darts.bid: Cloudflare Worker `darts-rooms`, Durable Object `DartsRoom` sekä uusi `DartsAccount`. Ei kotipalvelinta, Tailscalea, avoimia kotiverkon portteja eikä ulkoista tietokantaa.
 - Verkkopelin käyttöliittymä on osa PWA:ta, mutta verkko-API:a käytetään vain Verkkopeli-näkymässä. Paikallinen peli toimii ilman Worker-palvelua.
 
@@ -54,9 +72,11 @@ curl -i -X OPTIONS https://api.darts.bid/v1/account/state \
 
 Odotus: HTTP 204, `Access-Control-Allow-Origin: https://darts.bid` ja `Access-Control-Allow-Credentials: true`. Jos jälkimmäinen puuttuu, älä julkaise uutta Pages-pakettia ennen Worker-päivityksen tarkistamista.
 
-## 2. Julkaise Pages
+## 2. Tarkista GitHub Actions -julkaisu
 
-Cloudflare Workers & Pages > nykyinen darts.bid Pages-projekti > Create deployment. Lataa darts-pages-v0.16.0.zip kuten aiemmissa päivityksissä. Älä luo toista Pages-projektia tai poista selaindataa. Avaa darts.bid verkossa ja odota v0.16.0 / Offline-valmis. Jos vanha versio näkyy, sulje kaikki sovelluksen ikkunat ja avaa uudelleen.
+Älä tee rinnakkaista Pages-julkaisua. Avaa darts.bid verkossa ja odota
+v0.17.0 / Offline-valmis. Jos vanha versio näkyy, sulje kaikki sovelluksen
+ikkunat ja avaa uudelleen.
 
 ### SEO-tarkistukset heti julkaisun jälkeen
 
@@ -84,58 +104,14 @@ Odotus: robots.txt sisältää Allow: / ja sivustokartan osoitteen; sivustokarta
 
 ### IndexNow – ilmoita uusi julkaisu
 
-Kun julkaisupaketti on tuotannossa v0.16.0:
+Kun julkaisupaketti on tuotannossa v0.17.0:
 
-**Fedora, erillinen skripti:** lataa `darts-indexnow-v0.16.0.py` ja suorita:
-
-```bash
-cd ~/Downloads
-python3 darts-indexnow-v0.16.0.py --check
-python3 darts-indexnow-v0.16.0.py --submit
-```
-
-**Lähdekoodikansiosta** voit vaihtoehtoisesti käyttää `npm run indexnow:check` ja `npm run indexnow:submit`. Lähdekoodiversio käyttää package.json:n versionumeroa. Erillistä skriptiä voi käyttää myöhemmin `--version 0.17.0`-valinnalla, jos avain säilyy samana.
-
-Kommunikaatio tapahtuu HTTPS:llä IndexNow-palvelun yleisen päätepisteen kautta. Tarkistus lukee avaintiedoston, /fi/-sivun canonical-osoitteen ja Schema.org-ohjelmistoversion, sekä sitemap.xml:n varsinaiset URL-merkinnät. Nykyisessä versiossa lähetetään 17 kielisivun osoitetta. Samalle julkaisulle ei tehdä turhaa uusintailmoitusta; historia on paikallinen. Suorita `--submit --force` vain, jos Bingin tilasta ilmenee tarve lähettää uudelleen. HTTP 200 = vastaanotettu; HTTP 202 = vastaanotettu, avainvahvistus kesken. Kumpikaan ei takaa hakukoneen indeksointia. Tarkista [Bing Webmaster Tools](https://www.bing.com/webmasters/), IndexNow-näkymä. Google Search Console on edelleen erillinen.
-
-Jos tulevaisuudessa käytät Wranglerilla suoraan Cloudflare Pages -tuotantoon julkaisua, voit ketjuttaa komennot. Korvaa projektin slug ja tuotantohaara todellisilla nykyisen Cloudflare Pages -projektin arvoilla (älä luo uutta projektia):
+Fedora, lähdekoodikansiosta:
 
 ```bash
-npm run build && npx wrangler pages deploy dist --project-name=PROJEKTIN_SLUG --branch=TUOTANTOHAARA && npm run indexnow:submit
+npm run indexnow:check
+npm run indexnow:submit
 ```
 
-Tämä on vapaaehtoinen automatisointi. Dash­boardin ZIP-lataus ei itsessään käynnistä skriptiä, joten siinä ilmoitus tehdään käsin latauksen jälkeen. Jos julkaisu ei ole vielä tullut darts.bid-verkkotunnukseen, skripti kieltäytyy lähettämästä. Odota ja suorita ilmoitus uudelleen. Jos POST-pyynnön lopputulos jäi epävarmaksi, tarkista Bing ennen uutta yritystä. Jos lukitustiedosto jäi keskeytyneestä prosessista, varmista ensin, että toinen skripti ei ole käynnissä; poista vasta sitten virheilmoituksen kertoma lukitustiedosto.
-
-Älä vaihda IndexNow-avainta jokaisessa versiossa. Avaintiedoston on oltava julkisesti haettavissa hakukoneelle, mutta sen osoitetta ei tarvitse jakaa muualla.
-
-## 3. Testaa kahdella laitteella
-
-1. Avaa darts.bid kahdella laitteella, esim. puhelimella ja ThinkPadilla.
-2. Verkkopeli > Luo huone. Valitse 101 ja yksi legivoitto testin nopeuttamiseksi.
-3. Kopioi huonekoodi. Toisella laitteella Verkkopeli > Liity huoneeseen, anna koodi ja toinen nimi. Huonekoodiin ei sisälly henkilökohtaista paluuavainta.
-4. Odota molemmissa reaaliaikaisen yhteyden tila. Host aloittaa. Syötä pisteet vain vuorossa olevalla laitteella. Tarkista tulos vastaavan toisella laitteella.
-5. Sulje sovellus toisella laitteella ja avaa uudelleen Verkkopeli: sama palaamisavain palauttaa samaan huoneeseen. Katkaise yhteys ja palauta; pistetilanne saadaan palvelimelta. Pelin lopussa tallenna historiaan halutessasi.
-6. Vaihda Peli-välilehdelle ja käynnistä lentotilassa. Paikallinen laskuri, harjoitukset ja historia toimivat. Verkkopeli ei voi kirjata heittoja ilman yhteyttä.
-
-## 4. Testaa käyttäjätilit kahdella laitteella
-
-1. Avaa darts.bid yksityisessä testi-ikkunassa tai testilaitteella, paina Oma tili -henkilökuvaketta ja luo tili. Tallenna avain turvallisesti; älä jaa sitä. Vahvista avaimen tallennus.
-2. Luo pelaaja, pelaa 101 loppuun. Avaa Oma tili ja paina Synkronoi nyt. Odota Synkronoitu.
-3. Avaa toisessa selaimessa darts.bid ja kirjaudu samalla avaimella. Avaa Oma tili ja synkronoi; tarkista Pelaajat/Historian ottelu ja tilastot.
-4. Muokkaa molemmilla eri profiilia synkronoimatta. Synkronoi ensin ensimmäisellä ja sitten toisella. Toisella pitää näkyä ristiriita; valitse testissä haluttu versio. Tarkista varmuuskopio.
-5. Kirjaudu ulos. Tarkista, ettei tilihistoria sekoitu vieraspelin historiaan. Paikallinen tilikopio säilyy.
-6. Kokeile offline-peliä. Tilisynkronointi vaatii verkon, paikalliset vahvistetut pelivuorot tallentuvat normaalisti. Poista vain testitili lopuksi, jos haluat.
-7. Testaa vielä aiempi Verkkopeli-toiminto kuten kohdassa 3.
-
-Tiliavain on kirjautumissalaisuus, ei pelaajan nimi eikä huonekoodi. Avaimen kadotessa sitä ei voida palauttaa. Pilvikopiot eivät ole päästä päähän salattuja. Tilitiedot sisältävät profiilinimet ja valmiiden otteluiden tulokset. Paikallinen kopio ei ole laitteella salattu. Synkronointiristiriidat eivät yhdisty automaattisesti ja pilvikopion koko on enintään 256 KiB. Käyttäjän tulee valita säilytettävä kopio ja tarkistaa se ennen korvausta. Muilla laitteilla säilyvät paikalliset kopiot on poistettava erikseen. Istuntokohtainen uloskirjautuminen vaatii verkon.
-
-## Rajaukset
-
-- Verkkopelissä X01 ja legiottelut, ei Cricketiä, settejä, kameraa, chatia tai verkossa jaettuja turnauksia. Yksityiset käyttäjätilit ja profiilien/pelihistorian pilvisynkronointi toteutettu v0.7.0:ssa; ei käyttäjätiliin sidottua verkkohuoneidentiteettiä, julkisia profiileja tai rankingia.
-- Huonekoodi antaa kutsumahdollisuuden ennen aloitusta. Jaa vain halutuille pelaajille. Host voi poistaa ylimääräiset osallistujat ennen aloitusta ja sulkea huoneen. Käytä mieluiten lempinimeä. Avaimen poistaminen estää paluun samalta laitteelta; käynnissä olevaan peliin ei voi lisätä uutta pelaajaa. Hostin menettäessä avaimensa uutta hostia ei siirretä tässä versiossa.
-- Huoneen palvelintiedot vanhenevat 24 tuntia viimeisestä muutoksesta. Suljettu huone poistetaan hälytyksellä. Tallennettu paikallinen historia jää laitteelle. Cloudflaren oma tallennus ja varmuuskopiointijärjestelmä noudattavat sen ehtoja.
-- Enintään 600 pelitapahtumaa huonetta kohti ja 24 samanaikaista WebSocket-yhteyttä. Lopputuloksen jälkeen ei voi enää perua koko ottelua; host voi perua aiempia tapahtumia kesken ottelun.
-- Pyyntörajoitukset: 120 API-pyyntöä/min/IP ja 12 luonti- tai liittymispyyntöä/min/IP, likimääräiset Cloudflare-sijaintikohtaiset rajat.
-- Worker- ja selainlogiikka testattu simuloidusti. Varsinainen Cloudflare-julkaisu ja kahden oikean laitteen verkkoyhteys on tarkistettava yllä olevilla ohjeilla. Palvelua ei ole julkaistu tämän toimituksen yhteydessä.
-
-Cloudflare-ohjeet: https://developers.cloudflare.com/workers/configuration/routing/custom-domains/ ja https://developers.cloudflare.com/durable-objects/best-practices/access-durable-objects-storage/ sekä https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/
+Skripti käyttää package.json:n versionumeroa. Älä ilmoita vanhaa julkaisua
+uudelleen, jos ilmoitus on jo hyväksytty.
