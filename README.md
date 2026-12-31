@@ -183,56 +183,7 @@ Vuoron summa -välilehti säilyttää aiemman näppäimistön ja kokonaispisteid
 - Aktiivinen ottelu ja valmistuneiden pelien paikallinen arkisto, ei laitesynkronointia. Tila rakennetaan tapahtumalokista. Peruminen toimii myös legi- ja settirajoilla.
 - PWA-manifesti, ikonit, Cloudflare-yhteensopiva service worker ja offline-valmiuden todellinen tarkistus. Sama verkkotunnus, ei tietokantaa.
 
-## Cloudflare-julkaisu
 
-Nykyinen frontend-julkaisu tapahtuu GitHub Actionsilla nykyiseen Cloudflare
-Workers -palveluun. Katso JULKAISU.md. Varmista v0.17.1 ja Offline-valmis ennen
-lentotilaa; älä muuta DNS-asetuksia tai poista selaindataa.
-
-## Kokeile Fedoralla
-
-Käytä Node.js 22.13+ (suositus Node 22 tai 24 LTS) ja npm:ää.
-Tarkista ensin `node --version` ja `npm --version`. Jos puuttuvat:
-
-```bash
-sudo dnf install nodejs npm
-```
-
-Pura ZIP, avaa terminaali projektin kansioon:
-
-```bash
-npm ci
-npm test
-npm run dev
-```
-
-Avaa terminaalin näyttämä osoite, yleensä http://localhost:5173.
-Kehitystilassa service worker ei ole käytössä.
-
-### Tuotantoversion ja offline-toiminnan testaus
-
-```bash
-npm run build
-npm run preview
-```
-
-Avaa http://localhost:4173. Odota alatunnisteen tekstiä **Offline-valmis**.
-Katkaise selaimen verkkoyhteys (kehittäjätyökalut, Network → Offline) ja
-lataa sivu uudelleen; voit jatkaa peliä. localhost kelpaa service workerille;
-puhelimella käytä HTTPS-julkaisua, koska tavallinen lähiverkon HTTP-osoite
-ei yleensä tue service workeria.
-
-## Julkaisu GitHubista
-
-Nykyinen tuotantojulkaisu rakentuu ja julkaistaan Cloudflareen GitHub Actions
--työnkululla `.github/workflows/deploy-frontend.yml` main-haaran päivityksestä.
-Katso JULKAISU.md. Varmista ennen julkaisua, että repository on julkinen, tagi
-vastaa julkaistavaa lähdekoodia ja julkiseen jakeluun on tarvittavat oikeudet.
-Erillistä GitHub Pages -julkaisua ei tarvita.
-
-Voit itse ylläpitää staattista sovellusta rakentamalla `npm ci && npm run build`
-ja tarjoamalla dist-hakemiston HTTPS-palvelimella. Verkkopeli ja tilit tarvitsevat
-sopivasti konfiguroidun Worker-palvelun.
 
 ## Asennus puhelimeen
 
